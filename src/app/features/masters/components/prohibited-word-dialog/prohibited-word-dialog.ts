@@ -19,7 +19,11 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LANGUAGES, Language, pickLanguage } from '../../../../core/i18n/language';
 import { ProhibitedWordRecord } from '../../data/prohibited-words.query';
 import { CreateProhibitedWordInput } from '../../data/create-prohibited-word.mutation';
-import { findDuplicate } from '../../prohibited-word-form';
+import {
+  findDuplicate,
+  PROHIBITED_WORD_ERROR_KEYS,
+  validateProhibitedWord,
+} from '../../prohibited-word-form';
 import { PROHIBITED_CATEGORIES, ProhibitedCategory } from '../../masters.model';
 import { NotificationStore } from '../../../../core/notifications/notification.store';
 
@@ -90,16 +94,15 @@ export class ProhibitedWordDialog {
   submit(): void {
     this.attempted.set(true);
     const category = this.category();
-    if (this.word().trim() === '') {
-      this.notifications.show('error', 'masters.create.error.wordRequired');
+    const error = validateProhibitedWord(
+      { word: this.word(), category, language: this.language() },
+      this.existing(),
+    );
+    if (error !== null) {
+      this.notifications.show('error', PROHIBITED_WORD_ERROR_KEYS[error]);
       return;
     }
     if (category === null) {
-      this.notifications.show('error', 'masters.create.error.required');
-      return;
-    }
-    if (this.duplicate()) {
-      this.notifications.show('error', 'masters.create.error.duplicate');
       return;
     }
     this.submitted.emit({

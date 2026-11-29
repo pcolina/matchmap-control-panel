@@ -25,7 +25,11 @@
         [rows]="rows()"
         [actions]="actions()"
         [createEnabled]="canCreate()"
+        [editable]="canCreate()"
+        [(editingId)]="editingId"
         (create)="openCreate()"
+        (save)="saveEdit($event)"
+        (remove)="askDelete($event)"
       />
     }
   }
@@ -36,6 +40,12 @@
       [existing]="existingWords()"
       [saving]="creating()"
       (submitted)="create($event)"
+    />
+    <app-prohibited-word-delete-dialog
+      [target]="deleteTarget()"
+      [deleting]="deleting()"
+      (confirmed)="confirmDelete()"
+      (cancelled)="deleteTarget.set(null)"
     />
   }
 </div>

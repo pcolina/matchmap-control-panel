@@ -138,4 +138,111 @@ describe('MasterTable', () => {
 
     expect(emitted).toHaveLength(1);
   });
+
+  describe('inline edit', () => {
+    const prohibited: MasterRow[] = [
+      { id: '1', word: 'Ejemplo', category: 'HATE', language: 'es', active: true },
+      { id: '2', word: 'Other', category: 'VIOLENCE', language: 'en', active: false },
+    ];
+    const wordColumns = ['word', 'category', 'language', 'active'];
+
+    const editable = async (): Promise<void> => {
+      fixture.componentRef.setInput('columns', wordColumns);
+      fixture.componentRef.setInput('actions', ['edit', 'delete']);
+      fixture.componentRef.setInput('editable', true);
+      await render(prohibited);
+    };
+
+    const rowButton = (index: number, label: string): HTMLButtonElement | null =>
+      bodyRows()[index]?.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`) ?? null;
+
+    const editedWord = (): HTMLInputElement | null =>
+      host().querySelector<HTMLInputElement>('.master-table__edit-word');
+
+    const typeWord = (value: string): void => {
+      const input = editedWord();
+      expect(input).not.toBeNull();
+      input!.value = value;
+      input!.dispatchEvent(new Event('input'));
+    };
+
+    it('shows the four editable fields with the saved values when edit is pressed', async () => {
+      await editable();
+
+      rowButton(0, 'Edit')!.click();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.editingId()).toBe('1');
+      expect(editedWord()?.value).toBe('Ejemplo');
+      expect(bodyRows()[0].querySelectorAll('p-select')).toHaveLength(3);
+    });
+
+    it('restores the row and emits nothing when cancel is pressed', async () => {
+      await editable();
+      const saved: MasterRow[] = [];
+      fixture.componentInstance.save.subscribe((row) => saved.push(row));
+      rowButton(0, 'Edit')!.click();
+      fixture.detectChanges();
+      typeWord('changed');
+
+      rowButton(0, 'Cancel')!.click();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.editingId()).toBeNull();
+      expect(saved).toHaveLength(0);
+      expect(bodyRows()[0].textContent).toContain('Ejemplo');
+    });
+
+    it('replaces the draft with the other row without a message when edit is pressed on it', async () => {
+      await editable();
+      rowButton(0, 'Edit')!.click();
+      fixture.detectChanges();
+      typeWord('changed');
+
+      rowButton(1, 'Edit')!.click();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.editingId()).toBe('2');
+      expect(editedWord()?.value).toBe('Other');
+      expect(bodyRows()[0].textContent).toContain('Ejemplo');
+      expect(bodyRows()[0].textContent).not.toContain('changed');
+    });
+
+    it('emits the draft with every changed value when save is pressed', async () => {
+      await editable();
+      const saved: MasterRow[] = [];
+      fixture.componentInstance.save.subscribe((row) => saved.push(row));
+      rowButton(0, 'Edit')!.click();
+      fixture.detectChanges();
+      typeWord('Nueva');
+      fixture.componentInstance.setDraft('active', false);
+
+      rowButton(0, 'Save')!.click();
+
+      expect(saved).toEqual([
+        { id: '1', word: 'Nueva', category: 'HATE', language: 'es', active: false },
+      ]);
+    });
+
+    it('shows save and cancel on the edited row only', async () => {
+      await editable();
+      rowButton(0, 'Edit')!.click();
+      fixture.detectChanges();
+
+      expect(rowButton(0, 'Save')).not.toBeNull();
+      expect(rowButton(0, 'Cancel')).not.toBeNull();
+      expect(rowButton(0, 'Edit')).toBeNull();
+      expect(rowButton(1, 'Edit')).not.toBeNull();
+    });
+
+    it('ends the edit when a filter hides the edited row', async () => {
+      await editable();
+      rowButton(0, 'Edit')!.click();
+      fixture.detectChanges();
+
+      await typeInFilter('Filter by Word', 'other');
+
+      expect(fixture.componentInstance.editingId()).toBeNull();
+    });
+  });
 });

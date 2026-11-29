@@ -11,6 +11,8 @@ import { catalogueLoader } from '../../../core/i18n/catalogues';
 import { NotificationStore } from '../../../core/notifications/notification.store';
 import { PROHIBITED_WORDS_QUERY } from '../data/prohibited-words.query';
 import { CREATE_PROHIBITED_WORD_MUTATION } from '../data/create-prohibited-word.mutation';
+import { UPDATE_PROHIBITED_WORD_MUTATION } from '../data/update-prohibited-word.mutation';
+import { DELETE_PROHIBITED_WORD_MUTATION } from '../data/delete-prohibited-word.mutation';
 import { MastersPage } from './masters.page';
 
 const words = [{ id: '1', word: 'Ejemplo', category: 'HATE', language: 'es', active: true }];
@@ -118,5 +120,167 @@ describe('MastersPage', () => {
     expect(show).toHaveBeenCalledWith('error', 'masters.create.error.generic');
     expect(page.createOpen()).toBe(true);
     expect(page.creating()).toBe(false);
+  });
+
+  describe('editing and deleting prohibited words', () => {
+    const twoWords = [
+      { id: '1', word: 'Ejemplo', category: 'HATE', language: 'es', active: true },
+      { id: '2', word: 'Other', category: 'VIOLENCE', language: 'en', active: true },
+    ];
+    const withTwoWords = (): ReturnType<typeof setup> =>
+      setup({
+        master: 'prohibited-words',
+        watch: of({ loading: false, data: { prohibitedWords: twoWords } }),
+      });
+    const edit = {
+      id: '1',
+      word: ' Nueva ',
+      category: 'SEXUAL',
+      language: 'es',
+      active: false,
+    };
+    const duplicate = { graphQLErrors: [{ extensions: { code: 'DUPLICATE_WORD' } }] };
+
+    it('saves a valid edit with the trimmed word and every field, refetches and ends the edit', async () => {
+      const { page, show, mutate } = withTwoWords();
+      page.editingId.set('1');
+
+      await page.saveEdit(edit);
+
+      expect(mutate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mutation: UPDATE_PROHIBITED_WORD_MUTATION,
+          variables: { id: '1', word: 'Nueva', category: 'SEXUAL', language: 'es', active: false },
+          refetchQueries: [{ query: PROHIBITED_WORDS_QUERY }],
+          awaitRefetchQueries: true,
+        }),
+      );
+      expect(show).toHaveBeenCalledWith('info', 'masters.edit.success');
+      expect(page.editingId()).toBeNull();
+      expect(page.saving()).toBe(false);
+    });
+
+    it('refuses an edit that duplicates another word, shows the toast and sends nothing', async () => {
+      const { page, show, mutate } = withTwoWords();
+      page.editingId.set('1');
+
+      await page.saveEdit({ ...edit, word: 'other', language: 'en' });
+
+      expect(show).toHaveBeenCalledWith('error', 'masters.create.error.duplicate');
+      expect(mutate).not.toHaveBeenCalled();
+      expect(page.editingId()).toBe('1');
+    });
+
+    it('refuses an empty word and keeps the edit open', async () => {
+      const { page, show, mutate } = withTwoWords();
+      page.editingId.set('1');
+
+      await page.saveEdit({ ...edit, word: '   ' });
+
+      expect(show).toHaveBeenCalledWith('error', 'masters.create.error.wordRequired');
+      expect(mutate).not.toHaveBeenCalled();
+      expect(page.editingId()).toBe('1');
+    });
+
+    it('shows the duplicate toast when the API rejects the edit with DUPLICATE_WORD', async () => {
+      const mutate = vi.fn(() => throwError(() => duplicate));
+      const { page, show } = setup({ master: 'prohibited-words', mutate });
+      page.editingId.set('1');
+
+      await page.saveEdit(edit);
+
+      expect(show).toHaveBeenCalledWith('error', 'masters.create.error.duplicate');
+      expect(page.editingId()).toBe('1');
+      expect(page.saving()).toBe(false);
+    });
+
+    it('shows the generic edit toast and keeps the edit when the update fails', async () => {
+      const mutate = vi.fn(() => throwError(() => new Error('boom')));
+      const { page, show } = setup({ master: 'prohibited-words', mutate });
+      page.editingId.set('1');
+
+      await page.saveEdit(edit);
+
+      expect(show).toHaveBeenCalledWith('error', 'masters.edit.error.generic');
+      expect(page.editingId()).toBe('1');
+    });
+
+    it('asks for confirmation before deleting, and the cancel path sends nothing', () => {
+      const { page, mutate } = withTwoWords();
+
+      page.askDelete({
+        id: '2',
+        word: 'Other',
+        category: 'VIOLENCE',
+        language: 'en',
+        active: true,
+      });
+
+      expect(page.deleteTarget()?.id).toBe('2');
+      page.deleteTarget.set(null);
+      expect(mutate).not.toHaveBeenCalled();
+    });
+
+    it('deletes the confirmed word, shows the success toast and closes the modal', async () => {
+      const { page, show, mutate } = withTwoWords();
+      page.askDelete({
+        id: '2',
+        word: 'Other',
+        category: 'VIOLENCE',
+        language: 'en',
+        active: true,
+      });
+
+      await page.confirmDelete();
+
+      expect(mutate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mutation: DELETE_PROHIBITED_WORD_MUTATION,
+          variables: { id: '2' },
+          refetchQueries: [{ query: PROHIBITED_WORDS_QUERY }],
+          awaitRefetchQueries: true,
+        }),
+      );
+      expect(show).toHaveBeenCalledWith('info', 'masters.delete.success');
+      expect(page.deleteTarget()).toBeNull();
+      expect(page.deleting()).toBe(false);
+    });
+
+    it('shows the error toast and closes the modal when the delete fails', async () => {
+      const mutate = vi.fn(() => throwError(() => new Error('boom')));
+      const { page, show } = setup({
+        master: 'prohibited-words',
+        mutate,
+        watch: of({ loading: false, data: { prohibitedWords: twoWords } }),
+      });
+      page.askDelete({
+        id: '2',
+        word: 'Other',
+        category: 'VIOLENCE',
+        language: 'en',
+        active: true,
+      });
+
+      await page.confirmDelete();
+
+      expect(show).toHaveBeenCalledWith('error', 'masters.delete.error.generic');
+      expect(page.deleteTarget()).toBeNull();
+    });
+
+    it('ends the edit when the deleted row is the one being edited', async () => {
+      const { page } = withTwoWords();
+      page.editingId.set('2');
+      page.askDelete({
+        id: '2',
+        word: 'Other',
+        category: 'VIOLENCE',
+        language: 'en',
+        active: true,
+      });
+
+      await page.confirmDelete();
+
+      expect(page.editingId()).toBeNull();
+    });
   });
 });

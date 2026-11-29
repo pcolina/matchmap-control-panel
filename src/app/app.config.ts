@@ -16,6 +16,7 @@ import { HttpLink } from 'apollo-angular/http';
 import { provideIcons } from '@ng-icons/core';
 import {
   tablerChartBar,
+  tablerCheck,
   tablerCoin,
   tablerDatabase,
   tablerHome,
@@ -65,6 +66,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideIcons({
       tablerChartBar,
+      tablerCheck,
       tablerCoin,
       tablerDatabase,
       tablerHome,

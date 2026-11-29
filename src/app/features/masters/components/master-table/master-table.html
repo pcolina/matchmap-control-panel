@@ -37,6 +37,9 @@
     [showCurrentPageReport]="true"
     responsiveLayout="scroll"
     [tableStyle]="{ 'min-width': '480px' }"
+    (onFilter)="settleEdit(dt)"
+    (onSort)="settleEdit(dt)"
+    (onPage)="settleEdit(dt)"
   >
     <ng-template #header>
       <tr>
@@ -67,10 +70,64 @@
     </ng-template>
 
     <ng-template #body let-row let-rowIndex="rowIndex">
-      <tr class="master-table__row" [class.master-table__row--alt]="rowIndex % 2 === 1">
+      @let editing = isEditing(row);
+      <tr
+        class="master-table__row"
+        [class.master-table__row--alt]="rowIndex % 2 === 1"
+        [class.master-table__row--editing]="editing"
+      >
         @for (column of columns(); track column) {
           <td>
-            @if (column === 'active') {
+            @if (editing) {
+              @switch (column) {
+                @case ('word') {
+                  <input
+                    pInputText
+                    type="text"
+                    class="master-table__edit-word"
+                    autocomplete="off"
+                    [attr.aria-label]="'masters.column.word' | translate"
+                    [value]="draftText('word')"
+                    (input)="setDraft('word', inputText($event))"
+                  />
+                }
+                @case ('category') {
+                  <p-select
+                    class="master-table__edit-select"
+                    appendTo="body"
+                    [options]="categories"
+                    [ngModel]="draftText('category')"
+                    [attr.aria-label]="'masters.column.category' | translate"
+                    (onChange)="setDraft('category', $event.value)"
+                  />
+                }
+                @case ('language') {
+                  <p-select
+                    class="master-table__edit-select"
+                    appendTo="body"
+                    [options]="languages"
+                    [ngModel]="draftText('language')"
+                    [attr.aria-label]="'masters.column.language' | translate"
+                    (onChange)="setDraft('language', $event.value)"
+                  />
+                }
+                @case ('active') {
+                  <p-select
+                    class="master-table__edit-select"
+                    appendTo="body"
+                    optionLabel="label"
+                    optionValue="value"
+                    [options]="activeOptions()"
+                    [ngModel]="draft()?.['active'] === true"
+                    [attr.aria-label]="'masters.column.active' | translate"
+                    (onChange)="setDraft('active', $event.value)"
+                  />
+                }
+                @default {
+                  {{ row[column] }}
+                }
+              }
+            } @else if (column === 'active') {
               {{ (row[column] ? 'masters.active.yes' : 'masters.active.no') | translate }}
             } @else {
               {{ row[column] }}
@@ -79,44 +136,73 @@
         }
         <td>
           <div class="master-table__actions">
-            @if (actions().includes('view')) {
+            @if (editing) {
               <button
                 pButton
                 type="button"
                 severity="secondary"
                 [text]="true"
                 [rounded]="true"
-                [disabled]="true"
-                [attr.aria-label]="'masters.action.view' | translate"
+                [attr.aria-label]="'masters.action.save' | translate"
+                [title]="'masters.action.save' | translate"
+                (click)="saveEdit()"
               >
-                <ng-icon name="tablerEye" aria-hidden="true" />
+                <ng-icon name="tablerCheck" aria-hidden="true" />
               </button>
-            }
-            @if (actions().includes('edit')) {
               <button
                 pButton
                 type="button"
                 severity="secondary"
                 [text]="true"
                 [rounded]="true"
-                [disabled]="true"
-                [attr.aria-label]="'masters.action.edit' | translate"
+                [attr.aria-label]="'masters.action.cancel' | translate"
+                [title]="'masters.action.cancel' | translate"
+                (click)="cancelEdit()"
               >
-                <ng-icon name="tablerPencil" aria-hidden="true" />
+                <ng-icon name="tablerX" aria-hidden="true" />
               </button>
-            }
-            @if (actions().includes('delete')) {
-              <button
-                pButton
-                type="button"
-                severity="secondary"
-                [text]="true"
-                [rounded]="true"
-                [disabled]="true"
-                [attr.aria-label]="'masters.action.delete' | translate"
-              >
-                <ng-icon name="tablerTrash" aria-hidden="true" />
-              </button>
+            } @else {
+              @if (actions().includes('view')) {
+                <button
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [rounded]="true"
+                  [disabled]="true"
+                  [attr.aria-label]="'masters.action.view' | translate"
+                >
+                  <ng-icon name="tablerEye" aria-hidden="true" />
+                </button>
+              }
+              @if (actions().includes('edit')) {
+                <button
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [rounded]="true"
+                  [disabled]="!editable()"
+                  [attr.aria-label]="'masters.action.edit' | translate"
+                  (click)="startEdit(row)"
+                >
+                  <ng-icon name="tablerPencil" aria-hidden="true" />
+                </button>
+              }
+              @if (actions().includes('delete')) {
+                <button
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [rounded]="true"
+                  [disabled]="!editable()"
+                  [attr.aria-label]="'masters.action.delete' | translate"
+                  (click)="remove.emit(row)"
+                >
+                  <ng-icon name="tablerTrash" aria-hidden="true" />
+                </button>
+              }
             }
           </div>
         </td>
