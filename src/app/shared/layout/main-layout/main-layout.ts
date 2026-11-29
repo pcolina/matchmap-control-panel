@@ -16,6 +16,7 @@ import { NgIcon } from '@ng-icons/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CURRENT_USER } from '../../../core/nav/profile';
 import { NAV_ITEMS, visibleItems } from '../../../core/nav/nav-items';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { SidebarPreferenceStore } from '../../../core/preferences/sidebar-preference.store';
 import { Viewport } from '../../../core/viewport/breakpoint';
 import { Sidebar } from '../sidebar/sidebar';
@@ -39,10 +40,11 @@ export class MainLayout {
   private readonly injector = inject(Injector);
   private readonly viewport = inject(Viewport);
   private readonly preferences = inject(SidebarPreferenceStore);
+  private readonly auth = inject(AuthStore);
 
   readonly narrow = this.viewport.narrow;
   readonly collapsed = this.preferences.collapsed;
-  readonly items = computed(() => visibleItems(NAV_ITEMS, CURRENT_USER.profile));
+  readonly items = computed(() => visibleItems(NAV_ITEMS, CURRENT_USER.profile, this.auth.role()));
   readonly drawerOpen = signal(false);
   readonly drawerClosing = signal(false);
 

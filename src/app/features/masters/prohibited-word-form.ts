@@ -44,12 +44,3 @@ export const validateProhibitedWord = (
   }
   return findDuplicate(words, draft.word, draft.language, excludedId) ? 'duplicate' : null;
 };
-
-interface GraphQLErrorLike {
-  readonly graphQLErrors?: readonly { readonly extensions?: Readonly<Record<string, unknown>> }[];
-}
-
-export const graphQLErrorCode = (error: unknown): string | undefined => {
-  const code = (error as GraphQLErrorLike | null)?.graphQLErrors?.[0]?.extensions?.['code'];
-  return typeof code === 'string' ? code : undefined;
-};

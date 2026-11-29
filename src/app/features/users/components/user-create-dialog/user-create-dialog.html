@@ -1,0 +1,117 @@
+<p-dialog
+  class="user-create"
+  [visible]="visible()"
+  [modal]="true"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ minWidth: '460px', maxWidth: 'calc(100vw - 32px)' }"
+>
+  <ng-template #header>
+    <h2 class="user-create__title" id="user-create-title">
+      {{ 'users.create.title' | translate }}
+    </h2>
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      [text]="true"
+      [rounded]="true"
+      class="user-create__close"
+      [attr.aria-label]="'users.create.close' | translate"
+      [title]="'users.create.close' | translate"
+      (click)="requestClose()"
+    >
+      <ng-icon name="tablerX" aria-hidden="true" />
+    </button>
+  </ng-template>
+
+  <form
+    class="user-create__form"
+    aria-labelledby="user-create-title"
+    (submit)="onSubmit($event)"
+    (keydown.escape)="requestClose()"
+  >
+    <label class="user-create__field" for="user-create-email">
+      <span>{{ 'users.column.email' | translate }}</span>
+      <input
+        pInputText
+        id="user-create-email"
+        type="email"
+        name="email"
+        class="user-create__input"
+        autocomplete="off"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+        [attr.aria-invalid]="emailInvalid() ? 'true' : null"
+      />
+    </label>
+
+    <div class="user-create__field">
+      <label for="user-create-role">{{ 'users.column.role' | translate }}</label>
+      <p-select
+        inputId="user-create-role"
+        name="role"
+        class="user-create__select"
+        appendTo="body"
+        [options]="roles"
+        [ngModel]="role()"
+        (onChange)="role.set($event.value)"
+      />
+    </div>
+
+    <div class="user-create__footer">
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        class="user-create__cancel"
+        [label]="'users.create.cancel' | translate"
+        (click)="requestClose()"
+      ></button>
+      <button
+        pButton
+        type="submit"
+        class="user-create__submit"
+        [label]="'users.create.submit' | translate"
+        [loading]="saving()"
+        [disabled]="saving()"
+      ></button>
+    </div>
+  </form>
+</p-dialog>
+
+<p-dialog
+  class="user-create user-create--confirm"
+  [visible]="confirmOpen()"
+  [modal]="true"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ minWidth: '425px', maxWidth: 'calc(100vw - 32px)' }"
+>
+  <ng-template #header>
+    <h2 class="user-create__title">{{ 'users.create.discard.title' | translate }}</h2>
+  </ng-template>
+
+  <div class="user-create__confirm" (keydown.escape)="stay()">
+    <p class="user-create__message">{{ 'users.create.discard.message' | translate }}</p>
+    <div class="user-create__footer">
+      <button
+        pButton
+        type="button"
+        severity="secondary"
+        [label]="'users.create.discard.leave' | translate"
+        (click)="leave()"
+      ></button>
+      <button
+        pButton
+        type="button"
+        [label]="'users.create.discard.stay' | translate"
+        (click)="stay()"
+      ></button>
+    </div>
+  </div>
+</p-dialog>

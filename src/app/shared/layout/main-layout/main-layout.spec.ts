@@ -9,15 +9,18 @@ import { provideTranslateService, TranslateLoader, TranslateService } from '@ngx
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueLoader } from '../../../core/i18n/catalogues';
 import { SIDEBAR_STORAGE, SidebarState } from '../../../core/preferences/sidebar-storage';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { Viewport } from '../../../core/viewport/breakpoint';
 import { MainLayout } from './main-layout';
 
 describe('MainLayout', () => {
   let fixture: ComponentFixture<MainLayout>;
   let narrow: ReturnType<typeof signal<boolean>>;
+  let role: ReturnType<typeof signal<string | null>>;
 
   beforeEach(() => {
     narrow = signal(true);
+    role = signal<string | null>('ADMIN');
     const memory: Record<string, SidebarState> = {};
     TestBed.configureTestingModule({
       providers: [
@@ -31,6 +34,7 @@ describe('MainLayout', () => {
           loader: { provide: TranslateLoader, useValue: catalogueLoader },
         }),
         { provide: Viewport, useValue: { narrow } },
+        { provide: AuthStore, useValue: { role } },
         {
           provide: SIDEBAR_STORAGE,
           useValue: {
@@ -153,5 +157,11 @@ describe('MainLayout', () => {
     await fixture.whenStable();
     expect(drawer()).toBeNull();
     expect(el().querySelector('app-sidebar')).not.toBeNull();
+  });
+
+  it('hides the users item when the signed-in role is not ADMIN', () => {
+    role.set('USER');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.items().map((item) => item.route)).not.toContain('users');
   });
 });

@@ -28,15 +28,12 @@ import {
   UpdateProhibitedWordData,
   UpdateProhibitedWordInput,
 } from '../data/update-prohibited-word.mutation';
+import { graphQLErrorCode } from '../../../core/graphql/graphql-error';
 import { MasterTable } from '../components/master-table/master-table';
 import { ProhibitedWordDeleteDialog } from '../components/prohibited-word-delete-dialog/prohibited-word-delete-dialog';
 import { ProhibitedWordDialog } from '../components/prohibited-word-dialog/prohibited-word-dialog';
 import { MasterRow, MasterSource, queryFor, rowsFor } from '../master-rows';
-import {
-  PROHIBITED_WORD_ERROR_KEYS,
-  graphQLErrorCode,
-  validateProhibitedWord,
-} from '../prohibited-word-form';
+import { PROHIBITED_WORD_ERROR_KEYS, validateProhibitedWord } from '../prohibited-word-form';
 import {
   DEFAULT_MASTER,
   isMasterSlug,

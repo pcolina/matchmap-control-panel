@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.users-table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mm-space-2);
+  min-width: 0;
+}
+
+.users-table__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--mm-space-1);
+}
+
+.users-table__table {
+  width: 100%;
+  min-width: 0;
+}
+
+.users-table__table td {
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.users-table__actions {
+  display: flex;
+  gap: var(--mm-space-1);
+}
+
+.users-table__row--editing td {
+  background-color: var(--mm-color-accentSubtle);
+}
+
+.users-table__role-select {
+  width: 100%;
+  min-width: 120px;
+}
+
+.users-table__empty {
+  text-align: center;
+  color: var(--mm-color-textSecondary);
+}

@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ProhibitedWordRecord } from './data/prohibited-words.query';
-import {
-  findDuplicate,
-  graphQLErrorCode,
-  normalizeForCompare,
-  validateProhibitedWord,
-} from './prohibited-word-form';
+import { findDuplicate, normalizeForCompare, validateProhibitedWord } from './prohibited-word-form';
 
 const word = (value: string, language: string, category = 'HATE'): ProhibitedWordRecord => ({
   id: value,
@@ -82,18 +77,5 @@ describe('validateProhibitedWord', () => {
         'Ejemplo',
       ),
     ).toBeNull();
-  });
-});
-
-describe('graphQLErrorCode', () => {
-  it('returns the code from the first GraphQL error extensions', () => {
-    const error = { graphQLErrors: [{ extensions: { code: 'DUPLICATE_WORD' } }] };
-    expect(graphQLErrorCode(error)).toBe('DUPLICATE_WORD');
-  });
-
-  it('returns undefined for any other error', () => {
-    expect(graphQLErrorCode(new Error('boom'))).toBeUndefined();
-    expect(graphQLErrorCode({ graphQLErrors: [{}] })).toBeUndefined();
-    expect(graphQLErrorCode(null)).toBeUndefined();
   });
 });
