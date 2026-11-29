@@ -63,6 +63,18 @@
   gap: var(--mm-space-1);
 }
 
+.master-table__row--editing td {
+  border-top: 1px solid var(--mm-color-accent);
+  border-bottom: 1px solid var(--mm-color-accent);
+}
+
+.master-table__edit-word,
+.master-table__edit-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 130px;
+}
+
 .master-table__empty {
   text-align: center;
   color: var(--mm-color-textSecondary);

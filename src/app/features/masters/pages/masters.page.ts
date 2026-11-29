@@ -18,9 +18,25 @@ import {
   CreateProhibitedWordData,
   CreateProhibitedWordInput,
 } from '../data/create-prohibited-word.mutation';
+import {
+  DELETE_PROHIBITED_WORD_MUTATION,
+  DeleteProhibitedWordData,
+  DeleteProhibitedWordInput,
+} from '../data/delete-prohibited-word.mutation';
+import {
+  UPDATE_PROHIBITED_WORD_MUTATION,
+  UpdateProhibitedWordData,
+  UpdateProhibitedWordInput,
+} from '../data/update-prohibited-word.mutation';
 import { MasterTable } from '../components/master-table/master-table';
+import { ProhibitedWordDeleteDialog } from '../components/prohibited-word-delete-dialog/prohibited-word-delete-dialog';
 import { ProhibitedWordDialog } from '../components/prohibited-word-dialog/prohibited-word-dialog';
-import { MasterSource, queryFor, rowsFor } from '../master-rows';
+import { MasterRow, MasterSource, queryFor, rowsFor } from '../master-rows';
+import {
+  PROHIBITED_WORD_ERROR_KEYS,
+  graphQLErrorCode,
+  validateProhibitedWord,
+} from '../prohibited-word-form';
 import {
   DEFAULT_MASTER,
   isMasterSlug,
@@ -28,6 +44,7 @@ import {
   MASTER_COLUMNS,
   MASTER_SLUGS,
   MasterSlug,
+  PROHIBITED_CATEGORIES,
 } from '../masters.model';
 
 type MasterLoad =
@@ -37,7 +54,14 @@ type MasterLoad =
 
 @Component({
   selector: 'app-masters-page',
-  imports: [FormsModule, MasterTable, ProhibitedWordDialog, SelectModule, TranslatePipe],
+  imports: [
+    FormsModule,
+    MasterTable,
+    ProhibitedWordDeleteDialog,
+    ProhibitedWordDialog,
+    SelectModule,
+    TranslatePipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './masters.page.html',
   styleUrl: './masters.page.css',
@@ -110,6 +134,10 @@ export class MastersPage {
 
   readonly createOpen = signal(false);
   readonly creating = signal(false);
+  readonly editingId = signal<string | null>(null);
+  readonly saving = signal(false);
+  readonly deleteTarget = signal<ProhibitedWordRecord | null>(null);
+  readonly deleting = signal(false);
 
   open(slug: MasterSlug): void {
     void this.router.navigate(['/masters', slug]);
@@ -138,6 +166,84 @@ export class MastersPage {
       this.notifications.show('error', 'masters.create.error.generic');
     } finally {
       this.creating.set(false);
+    }
+  }
+
+  async saveEdit(row: MasterRow): Promise<void> {
+    if (this.saving()) {
+      return;
+    }
+    const id = String(row['id']);
+    const word = String(row['word']);
+    const language = String(row['language']);
+    const category = PROHIBITED_CATEGORIES.find((value) => value === row['category']);
+    const error = validateProhibitedWord(
+      { word, category: category ?? null, language },
+      this.existingWords(),
+      id,
+    );
+    if (error !== null || category === undefined) {
+      this.notifications.show('error', PROHIBITED_WORD_ERROR_KEYS[error ?? 'required']);
+      return;
+    }
+    this.saving.set(true);
+    try {
+      await firstValueFrom(
+        this.apollo.mutate<UpdateProhibitedWordData, UpdateProhibitedWordInput>({
+          mutation: UPDATE_PROHIBITED_WORD_MUTATION,
+          variables: {
+            id,
+            word: word.trim(),
+            category,
+            language,
+            active: row['active'] === true,
+          },
+          refetchQueries: [{ query: PROHIBITED_WORDS_QUERY }],
+          awaitRefetchQueries: true,
+        }),
+      );
+      this.notifications.show('info', 'masters.edit.success');
+      this.editingId.set(null);
+    } catch (failure) {
+      const key =
+        graphQLErrorCode(failure) === 'DUPLICATE_WORD'
+          ? PROHIBITED_WORD_ERROR_KEYS.duplicate
+          : 'masters.edit.error.generic';
+      this.notifications.show('error', key);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  askDelete(row: MasterRow): void {
+    const id = String(row['id']);
+    this.deleteTarget.set(this.existingWords().find((word) => word.id === id) ?? null);
+  }
+
+  async confirmDelete(): Promise<void> {
+    const target = this.deleteTarget();
+    if (target === null || this.deleting()) {
+      return;
+    }
+    this.deleting.set(true);
+    try {
+      await firstValueFrom(
+        this.apollo.mutate<DeleteProhibitedWordData, DeleteProhibitedWordInput>({
+          mutation: DELETE_PROHIBITED_WORD_MUTATION,
+          variables: { id: target.id },
+          refetchQueries: [{ query: PROHIBITED_WORDS_QUERY }],
+          awaitRefetchQueries: true,
+        }),
+      );
+      this.notifications.show('info', 'masters.delete.success');
+      if (this.editingId() === target.id) {
+        this.editingId.set(null);
+      }
+    } catch {
+      this.notifications.show('error', 'masters.delete.error.generic');
+    } finally {
+      this.deleteTarget.set(null);
+      this.deleting.set(false);
     }
   }
 }
