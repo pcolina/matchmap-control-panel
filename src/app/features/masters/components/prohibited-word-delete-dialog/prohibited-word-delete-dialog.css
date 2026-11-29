@@ -9,7 +9,7 @@
 .prohibited-word-delete__content {
   display: flex;
   flex-direction: column;
-  gap: var(--mm-space-3);
+  gap: 3rem;
 }
 
 .prohibited-word-delete__message {
@@ -19,6 +19,6 @@
 
 .prohibited-word-delete__footer {
   display: flex;
-  justify-content: space-between;
-  gap: var(--mm-space-2);
+  justify-content: flex-end;
+  gap: 15px;
 }

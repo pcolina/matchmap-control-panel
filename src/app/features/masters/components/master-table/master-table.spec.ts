@@ -235,6 +235,28 @@ describe('MasterTable', () => {
       expect(rowButton(1, 'Edit')).not.toBeNull();
     });
 
+    it('uses small edit controls so the edited row keeps the height of the others', async () => {
+      await editable();
+
+      rowButton(0, 'Edit')!.click();
+      fixture.detectChanges();
+
+      const row = bodyRows()[0];
+      expect(row.querySelector('.p-inputtext-sm')).not.toBeNull();
+      expect(row.querySelectorAll('.p-select-sm')).toHaveLength(3);
+    });
+
+    it('keeps the column widths fixed, so editing a row does not move the table', async () => {
+      await editable();
+      const table = host().querySelector<HTMLTableElement>('table');
+      expect(table?.style.tableLayout).toBe('fixed');
+
+      rowButton(0, 'Edit')!.click();
+      fixture.detectChanges();
+
+      expect(host().querySelector<HTMLTableElement>('table')?.style.tableLayout).toBe('fixed');
+    });
+
     it('ends the edit when a filter hides the edited row', async () => {
       await editable();
       rowButton(0, 'Edit')!.click();
