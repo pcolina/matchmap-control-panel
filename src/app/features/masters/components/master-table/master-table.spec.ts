@@ -102,4 +102,40 @@ describe('MasterTable', () => {
       expect(button.getAttribute('aria-label')).toBeTruthy();
     }
   });
+
+  it('shows only the row actions listed for the master', async () => {
+    fixture.componentRef.setInput('actions', ['edit', 'delete']);
+    await render(cities(2));
+
+    const labels = Array.from(
+      host().querySelectorAll<HTMLButtonElement>('.master-table__actions button'),
+    )
+      .slice(0, 2)
+      .map((button) => button.getAttribute('aria-label'));
+    expect(labels).toEqual(['Edit', 'Delete']);
+    expect(text()).not.toContain('View details');
+  });
+
+  it('keeps the create button disabled unless the master enables it', async () => {
+    await render(cities(2));
+    const create = host().querySelector<HTMLButtonElement>(
+      '.master-table__toolbar button[aria-label="Create record"]',
+    );
+    expect(create?.disabled).toBe(true);
+  });
+
+  it('emits create when the enabled create button is pressed', async () => {
+    const emitted: void[] = [];
+    fixture.componentInstance.create.subscribe(() => emitted.push(undefined));
+    fixture.componentRef.setInput('createEnabled', true);
+    await render(cities(2));
+
+    const create = host().querySelector<HTMLButtonElement>(
+      '.master-table__toolbar button[aria-label="Create record"]',
+    );
+    expect(create?.disabled).toBe(false);
+    create?.click();
+
+    expect(emitted).toHaveLength(1);
+  });
 });

@@ -6,9 +6,10 @@
       severity="secondary"
       [text]="true"
       [rounded]="true"
-      [disabled]="true"
+      [disabled]="!createEnabled()"
       [attr.aria-label]="'masters.toolbar.create' | translate"
       [title]="'masters.toolbar.create' | translate"
+      (click)="create.emit()"
     >
       <ng-icon name="tablerPlus" aria-hidden="true" />
     </button>
@@ -78,39 +79,45 @@
         }
         <td>
           <div class="master-table__actions">
-            <button
-              pButton
-              type="button"
-              severity="secondary"
-              [text]="true"
-              [rounded]="true"
-              [disabled]="true"
-              [attr.aria-label]="'masters.action.view' | translate"
-            >
-              <ng-icon name="tablerEye" aria-hidden="true" />
-            </button>
-            <button
-              pButton
-              type="button"
-              severity="secondary"
-              [text]="true"
-              [rounded]="true"
-              [disabled]="true"
-              [attr.aria-label]="'masters.action.edit' | translate"
-            >
-              <ng-icon name="tablerPencil" aria-hidden="true" />
-            </button>
-            <button
-              pButton
-              type="button"
-              severity="secondary"
-              [text]="true"
-              [rounded]="true"
-              [disabled]="true"
-              [attr.aria-label]="'masters.action.delete' | translate"
-            >
-              <ng-icon name="tablerTrash" aria-hidden="true" />
-            </button>
+            @if (actions().includes('view')) {
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [disabled]="true"
+                [attr.aria-label]="'masters.action.view' | translate"
+              >
+                <ng-icon name="tablerEye" aria-hidden="true" />
+              </button>
+            }
+            @if (actions().includes('edit')) {
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [disabled]="true"
+                [attr.aria-label]="'masters.action.edit' | translate"
+              >
+                <ng-icon name="tablerPencil" aria-hidden="true" />
+              </button>
+            }
+            @if (actions().includes('delete')) {
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [disabled]="true"
+                [attr.aria-label]="'masters.action.delete' | translate"
+              >
+                <ng-icon name="tablerTrash" aria-hidden="true" />
+              </button>
+            }
           </div>
         </td>
       </tr>
