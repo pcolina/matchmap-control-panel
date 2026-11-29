@@ -33,6 +33,7 @@ import {
   tablerTrash,
   tablerUpload,
   tablerUsers,
+  tablerX,
 } from '@ng-icons/tabler-icons';
 import { providePrimeNG } from 'primeng/config';
 import { provideTranslateService, TranslateLoader, TranslateService } from '@ngx-translate/core';
@@ -41,6 +42,7 @@ import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { catalogueLoader } from './core/i18n/catalogues';
 import { setupTranslations } from './core/i18n/setup';
+import { trackInputModality } from './core/focus/input-modality';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -80,6 +82,7 @@ export const appConfig: ApplicationConfig = {
       tablerTrash,
       tablerUpload,
       tablerUsers,
+      tablerX,
     }),
     provideRouter(routes),
     providePrimeNG({ theme: { preset: MatchMapPreset } }),
@@ -88,5 +91,8 @@ export const appConfig: ApplicationConfig = {
       loader: { provide: TranslateLoader, useValue: catalogueLoader },
     }),
     provideAppInitializer(() => setupTranslations(inject(TranslateService), navigator.language)),
+    provideAppInitializer(() => {
+      trackInputModality(document);
+    }),
   ],
 };

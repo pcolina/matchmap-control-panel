@@ -1,17 +1,14 @@
 <div class="masters">
   <p-select
     class="masters__selector"
-    [options]="masterOptions"
+    [options]="masterOptions()"
+    optionLabel="label"
     optionValue="value"
+    [filter]="true"
     [ngModel]="master()"
     (onChange)="open($event.value)"
     [attr.aria-label]="'masters.selector' | translate"
-  >
-    <ng-template #selectedItem let-option>{{
-      'breadcrumb.' + option.value | translate
-    }}</ng-template>
-    <ng-template #item let-option>{{ 'breadcrumb.' + option.value | translate }}</ng-template>
-  </p-select>
+  />
 
   @switch (state().status) {
     @case ('loading') {
@@ -23,7 +20,22 @@
       </p>
     }
     @case ('ready') {
-      <app-master-table [columns]="columns()" [rows]="rows()" />
+      <app-master-table
+        [columns]="columns()"
+        [rows]="rows()"
+        [actions]="actions()"
+        [createEnabled]="canCreate()"
+        (create)="openCreate()"
+      />
     }
+  }
+
+  @if (canCreate()) {
+    <app-prohibited-word-dialog
+      [(visible)]="createOpen"
+      [existing]="existingWords()"
+      [saving]="creating()"
+      (submitted)="create($event)"
+    />
   }
 </div>

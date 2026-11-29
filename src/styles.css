@@ -32,9 +32,51 @@ body {
 }
 
 :root[data-input='pointer'] :focus-visible {
-  outline: calc((var(--mm-border-width-focus) + 1px) / 2 + 1px) solid var(--mm-color-accent);
-  outline-offset: var(--mm-border-width-focus);
+  outline: 1px solid var(--mm-color-accent);
+  outline-offset: 0;
   box-shadow: none;
+}
+
+:root
+  :is(
+    input,
+    select,
+    textarea,
+    button,
+    [role='combobox'],
+    .p-select-label,
+    .p-inputtext,
+    .p-button
+  ):focus-visible {
+  outline: calc(var(--mm-border-width-focus) + 1px) solid var(--mm-color-accent) !important;
+  outline-offset: var(--mm-border-width-focus) !important;
+  box-shadow: var(--mm-focus-halo) !important;
+}
+
+:root[data-input='pointer']
+  :is(
+    input,
+    select,
+    textarea,
+    button,
+    [role='combobox'],
+    .p-select-label,
+    .p-inputtext,
+    .p-button
+  ):focus-visible {
+  outline: 1px solid var(--mm-color-accent) !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-input='pointer'] .p-select:is(.p-select-open, .p-focus) {
+  border-color: var(--mm-color-accent);
+}
+
+:root[data-input='keyboard'] .p-select:is(.p-select-open, .p-focus) {
+  outline: calc(var(--mm-border-width-focus) + 1px) solid var(--mm-color-accent);
+  outline-offset: var(--mm-border-width-focus);
+  box-shadow: var(--mm-focus-halo);
 }
 
 app-root {
