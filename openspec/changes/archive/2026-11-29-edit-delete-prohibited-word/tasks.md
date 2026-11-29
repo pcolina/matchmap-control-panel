@@ -46,7 +46,7 @@
 - [x] 6.2 Run `pnpm build`; it passes.
 - [x] 6.3 Run `pnpm exec prettier --check` on the changed files.
 - [x] 6.4 Run `openspec validate edit-delete-prohibited-word --strict`.
-- [ ] 6.5 Manual check in the browser against the running API: edit a word, change category, language and active; a duplicate is refused with its toast; delete asks for confirmation and removes the word; keyboard and mouse focus match the MatchMap rule in table cells and dialogs.
+- [x] 6.5 Manual check in the browser against the running API: edit a word, change category, language and active; a duplicate is refused with its toast; delete asks for confirmation and removes the word; keyboard and mouse focus match the MatchMap rule in table cells and dialogs.
 
 ## 7. Open items from earlier changes (not part of this change)
 

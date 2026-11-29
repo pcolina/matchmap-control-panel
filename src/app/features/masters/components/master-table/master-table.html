@@ -36,7 +36,7 @@
     [rowsPerPageOptions]="pageSizes"
     [showCurrentPageReport]="true"
     responsiveLayout="scroll"
-    [tableStyle]="{ 'min-width': '480px' }"
+    [tableStyle]="{ 'min-width': '480px', 'table-layout': 'fixed' }"
     (onFilter)="settleEdit(dt)"
     (onSort)="settleEdit(dt)"
     (onPage)="settleEdit(dt)"
@@ -83,6 +83,7 @@
                 @case ('word') {
                   <input
                     pInputText
+                    pSize="small"
                     type="text"
                     class="master-table__edit-word"
                     autocomplete="off"
@@ -94,6 +95,7 @@
                 @case ('category') {
                   <p-select
                     class="master-table__edit-select"
+                    size="small"
                     appendTo="body"
                     [options]="categories"
                     [ngModel]="draftText('category')"
@@ -104,6 +106,7 @@
                 @case ('language') {
                   <p-select
                     class="master-table__edit-select"
+                    size="small"
                     appendTo="body"
                     [options]="languages"
                     [ngModel]="draftText('language')"
@@ -114,6 +117,7 @@
                 @case ('active') {
                   <p-select
                     class="master-table__edit-select"
+                    size="small"
                     appendTo="body"
                     optionLabel="label"
                     optionValue="value"
