@@ -33,6 +33,7 @@ import {
   tablerSpeakerphone,
   tablerTrash,
   tablerUpload,
+  tablerUserCheck,
   tablerUsers,
   tablerX,
 } from '@ng-icons/tabler-icons';
@@ -83,6 +84,7 @@ export const appConfig: ApplicationConfig = {
       tablerSpeakerphone,
       tablerTrash,
       tablerUpload,
+      tablerUserCheck,
       tablerUsers,
       tablerX,
     }),

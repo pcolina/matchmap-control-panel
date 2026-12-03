@@ -113,6 +113,20 @@ describe('UsersTable', () => {
     expect(targets).toEqual([users[0]]);
   });
 
+  it('offers reactivation for inactive users only', () => {
+    expect(rowButton(0, 'Reactivate')).toBeNull();
+    expect(rowButton(1, 'Reactivate')).not.toBeNull();
+  });
+
+  it('emits the user when reactivate is pressed', () => {
+    const targets: UserRecord[] = [];
+    fixture.componentInstance.reactivate.subscribe((user) => targets.push(user));
+
+    rowButton(1, 'Reactivate')!.click();
+
+    expect(targets).toEqual([users[1]]);
+  });
+
   it('emits the create request from the toolbar', () => {
     let created = 0;
     fixture.componentInstance.create.subscribe(() => created++);

@@ -160,4 +160,36 @@ describe('UsersPage', () => {
     expect(page$().deactivateTarget()).toEqual(ana);
     expect(show).toHaveBeenCalledWith('error', 'users.error.forbidden');
   });
+
+  it('reactivates an inactive user with status ACTIVE only', async () => {
+    const inactive: UserRecord = { ...ana, status: 'INACTIVE' };
+    mutate.mockReturnValue(of({ data: { updateUser: { ...ana, status: 'ACTIVE' } } }));
+
+    await page$().reactivate(inactive);
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ variables: { id: '1', input: { status: 'ACTIVE' } } }),
+    );
+    expect(show).toHaveBeenCalledWith('info', 'users.reactivate.success');
+  });
+
+  it('keeps the inactive status and shows the forbidden error when reactivation is forbidden', async () => {
+    mutate.mockReturnValue(
+      throwError(() => ({ graphQLErrors: [{ extensions: { classification: 'FORBIDDEN' } }] })),
+    );
+
+    await page$().reactivate({ ...ana, status: 'INACTIVE' });
+
+    expect(show).toHaveBeenCalledWith('error', 'users.error.forbidden');
+    expect(refetch).not.toHaveBeenCalled();
+  });
+
+  it('shows the not-found error and refetches the page when the account no longer exists', async () => {
+    mutate.mockReturnValue(throwError(() => graphQLError('NOT_FOUND')));
+
+    await page$().reactivate({ ...ana, status: 'INACTIVE' });
+
+    expect(show).toHaveBeenCalledWith('error', 'users.error.notFound');
+    expect(refetch).toHaveBeenCalledWith({ page: 1, pageSize: 10 });
+  });
 });
