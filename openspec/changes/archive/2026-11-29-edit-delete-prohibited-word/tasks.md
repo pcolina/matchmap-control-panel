@@ -50,5 +50,5 @@
 
 ## 7. Open items from earlier changes (not part of this change)
 
-- [ ] 7.1 `add-prohibited-word` tasks 4.8 and 5.4: the API message under «Palabra» for a duplicate on create. The API now returns `DUPLICATE_WORD` in `extensions.code`, but showing it under a field conflicts with the toast rule. Decide before implementing.
-- [ ] 7.2 The masters load error is an inline `role="alert"` in `masters.page.html`, which conflicts with the toast rule in `CLAUDE.md`. Decide before changing it.
+- [x] 7.1 `add-prohibited-word` tasks 4.8 and 5.4. Decision: a `DUPLICATE_WORD` rejection on create shows the `error` toast `masters.create.error.duplicate`, marks the «Palabra» field (`aria-invalid`, red border) until the word changes, and keeps the dialog open. No text is shown under the field. Implemented in `masters.page.ts` (`create`), `prohibited-word-dialog.ts` (`markDuplicate`, `onWordChange`) and their specs.
+- [x] 7.2 The masters load error. Decision: the `error` toast `masters.error` is the only message (already shown by `failed()`); the inline `role="alert"` paragraph and its `masters__status--error` style are removed, so the error state renders no text. Implemented in `masters.page.html` and `masters.page.css`.

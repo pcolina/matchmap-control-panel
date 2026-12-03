@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -75,6 +82,7 @@ export class MastersPage {
   }
 
   private readonly translate = inject(TranslateService);
+  private readonly createDialog = viewChild(ProhibitedWordDialog);
 
   readonly masterOptions = computed(() => {
     this.translate.currentLang();
@@ -159,8 +167,13 @@ export class MastersPage {
       );
       this.notifications.show('info', 'masters.create.success');
       this.createOpen.set(false);
-    } catch {
-      this.notifications.show('error', 'masters.create.error.generic');
+    } catch (failure) {
+      if (graphQLErrorCode(failure) === 'DUPLICATE_WORD') {
+        this.notifications.show('error', PROHIBITED_WORD_ERROR_KEYS.duplicate);
+        this.createDialog()?.markDuplicate();
+      } else {
+        this.notifications.show('error', 'masters.create.error.generic');
+      }
     } finally {
       this.creating.set(false);
     }
