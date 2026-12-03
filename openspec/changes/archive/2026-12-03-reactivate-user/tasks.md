@@ -32,4 +32,4 @@ Contract baseline: `matchmap-api` at HEAD. Blocked by `align-user-status-with-co
 - [x] 5.2 `pnpm build` passes.
 - [x] 5.3 Prettier passes on the changed files.
 - [x] 5.4 `openspec validate reactivate-user --strict` passes.
-- [ ] 5.5 Manual check against the local API: deactivate an account, reactivate it, the status changes to «Activo» and the delete action comes back.
+- [x] 5.5 Checked by the owner against the local API: deactivate an account, reactivate it, the status changes to «Activo» and the delete action comes back.
