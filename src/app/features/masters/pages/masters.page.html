@@ -14,11 +14,7 @@
     @case ('loading') {
       <p class="masters__status" role="status">{{ 'masters.loading' | translate }}</p>
     }
-    @case ('error') {
-      <p class="masters__status masters__status--error" role="alert">
-        {{ 'masters.error' | translate }}
-      </p>
-    }
+    @case ('error') {}
     @case ('ready') {
       <app-master-table
         [columns]="columns()"

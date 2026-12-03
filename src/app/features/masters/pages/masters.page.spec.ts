@@ -122,6 +122,19 @@ describe('MastersPage', () => {
     expect(page.creating()).toBe(false);
   });
 
+  it('shows the duplicate toast and keeps the dialog open when the API rejects the create with DUPLICATE_WORD', async () => {
+    const mutate = vi.fn(() =>
+      throwError(() => ({ graphQLErrors: [{ extensions: { code: 'DUPLICATE_WORD' } }] })),
+    );
+    const { page, show } = setup({ master: 'prohibited-words', mutate });
+    page.openCreate();
+
+    await page.create(input);
+
+    expect(show).toHaveBeenCalledWith('error', 'masters.create.error.duplicate');
+    expect(page.createOpen()).toBe(true);
+  });
+
   describe('editing and deleting prohibited words', () => {
     const twoWords = [
       { id: '1', word: 'Ejemplo', category: 'HATE', language: 'es', active: true },

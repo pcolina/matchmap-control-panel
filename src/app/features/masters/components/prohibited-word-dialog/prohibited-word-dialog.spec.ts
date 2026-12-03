@@ -120,6 +120,17 @@ describe('ProhibitedWordDialog', () => {
     expect(submitted).not.toHaveBeenCalled();
   });
 
+  it('marks the word field when the API rejects it as a duplicate, and clears the mark when the word changes', () => {
+    dialog.word.set('Nueva');
+    dialog.markDuplicate();
+
+    expect(dialog.wordInvalid()).toBe(true);
+
+    dialog.onWordChange('Otra');
+
+    expect(dialog.wordInvalid()).toBe(false);
+  });
+
   it('accepts the same word in another language', () => {
     const submitted = vi.fn();
     dialog.submitted.subscribe(submitted);

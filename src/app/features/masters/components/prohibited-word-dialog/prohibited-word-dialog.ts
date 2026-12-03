@@ -62,6 +62,7 @@ export class ProhibitedWordDialog {
   readonly language = signal<Language>(this.defaultLanguage());
   readonly attempted = signal(false);
   readonly confirmOpen = signal(false);
+  readonly serverDuplicate = signal(false);
 
   readonly duplicate = computed(() =>
     this.attempted() ? findDuplicate(this.existing(), this.word(), this.language()) : undefined,
@@ -73,7 +74,9 @@ export class ProhibitedWordDialog {
   );
 
   readonly wordInvalid = computed(
-    () => this.attempted() && (this.word().trim() === '' || this.duplicate() !== undefined),
+    () =>
+      this.serverDuplicate() ||
+      (this.attempted() && (this.word().trim() === '' || this.duplicate() !== undefined)),
   );
 
   readonly categoryInvalid = computed(() => this.attempted() && this.category() === null);
@@ -84,6 +87,15 @@ export class ProhibitedWordDialog {
         this.reset();
       }
     });
+  }
+
+  onWordChange(value: string): void {
+    this.word.set(value);
+    this.serverDuplicate.set(false);
+  }
+
+  markDuplicate(): void {
+    this.serverDuplicate.set(true);
   }
 
   onSubmit(event: Event): void {
@@ -134,5 +146,6 @@ export class ProhibitedWordDialog {
     this.language.set(this.defaultLanguage());
     this.attempted.set(false);
     this.confirmOpen.set(false);
+    this.serverDuplicate.set(false);
   }
 }

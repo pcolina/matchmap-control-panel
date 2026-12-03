@@ -43,7 +43,7 @@
         class="prohibited-word-dialog__input"
         autocomplete="off"
         [ngModel]="word()"
-        (ngModelChange)="word.set($event)"
+        (ngModelChange)="onWordChange($event)"
         [attr.aria-invalid]="wordInvalid() ? 'true' : null"
       />
     </label>
