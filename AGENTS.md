@@ -7,7 +7,7 @@ apply here unless this file says otherwise.
 ## Setup
 
 - Dev server: `pnpm start` at `http://localhost:4400`. MatchMap web uses 4300, so both can run at once.
-- The backend is shared with MatchMap: `proxy.conf.json` forwards `/api` and `/graphql` to `http://localhost:8080`.
+- The backend is shared with MatchMap: `proxy.conf.json` forwards `/api` and `/graphql` to `http://localhost:8081`.
 - Design: `src/styles/tokens.css` is copied from `matchMap/tokens/tokens.css`. Use `--mm-*` variables only.
 - Specs: OpenSpec in `openspec/`. No code without an approved change in `openspec/changes/`.
 
