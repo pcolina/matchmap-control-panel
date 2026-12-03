@@ -48,6 +48,6 @@
 ## 6. Verification
 
 - [x] 6.1 Run `pnpm test` (138 tests pass) and `pnpm build` (passes).
-- [ ] 6.2 Run the app with `pnpm start` at `http://localhost:4400` against the backend on `http://localhost:8080`. Check, in `en` and `es`: the modal opens over a darkened background; the X and Escape close it; the confirmation appears only with changes; a duplicate in the same language is rejected; the same word in the other language is accepted; the new word shows in the table. Not done in this session: it needs the backend and a browser.
+- [ ] 6.2 Run the app with `pnpm start` at `http://localhost:4400` against the backend on `http://localhost:8081`. Check, in `en` and `es`: the modal opens over a darkened background; the X and Escape close it; the confirmation appears only with changes; a duplicate in the same language is rejected; the same word in the other language is accepted; the new word shows in the table. Not done in this session: it needs the backend and a browser.
 - [ ] 6.3 Check the layout at 320 px wide: no horizontal scroll on the page, and the modal fits the screen. Not done in this session.
 - [ ] 6.4 Confirm the open point with the `matchmap-api` owner: the error code for a duplicate word. If it is not defined yet, keep the generic toast and report it.
