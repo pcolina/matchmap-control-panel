@@ -35,6 +35,7 @@ export class UsersTable {
   readonly create = output<void>();
   readonly roleSave = output<{ user: UserRecord; role: UserRole }>();
   readonly deactivate = output<UserRecord>();
+  readonly reactivate = output<UserRecord>();
 
   readonly pageSizes = [...USER_PAGE_SIZES];
   readonly roles = ROLE_OPTIONS;

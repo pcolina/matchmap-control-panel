@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, EMPTY, filter, firstValueFrom, map } from 'rxjs';
 import { NotificationStore } from '../../../core/notifications/notification.store';
 import { userErrorKey } from '../user-form';
+import { graphQLErrorCode } from '../../../core/graphql/graphql-error';
 import { UserCreateDialog } from '../components/user-create-dialog/user-create-dialog';
 import { TemporaryPasswordDialog } from '../components/temporary-password-dialog/temporary-password-dialog';
 import { UserDeactivateDialog } from '../components/user-deactivate-dialog/user-deactivate-dialog';
@@ -127,6 +128,10 @@ export class UsersPage {
     }
   }
 
+  async reactivate(user: UserRecord): Promise<void> {
+    await this.update(user.id, { status: 'ACTIVE' }, 'users.reactivate.success');
+  }
+
   closePassword(): void {
     this.temporaryPassword.set(null);
   }
@@ -144,6 +149,9 @@ export class UsersPage {
       this.notifications.show('info', successKey);
       return true;
     } catch (error) {
+      if (graphQLErrorCode(error) === 'NOT_FOUND') {
+        void this.list.refetch({ page: this.page(), pageSize: this.pageSize() });
+      }
       this.notifications.show('error', userErrorKey(error));
       return false;
     }

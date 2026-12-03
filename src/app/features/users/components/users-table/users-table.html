@@ -101,6 +101,20 @@
               >
                 <ng-icon name="tablerPencil" aria-hidden="true" />
               </button>
+              @if (user.status === 'INACTIVE') {
+                <button
+                  pButton
+                  type="button"
+                  severity="secondary"
+                  [text]="true"
+                  [rounded]="true"
+                  [attr.aria-label]="'users.action.reactivate' | translate"
+                  [title]="'users.action.reactivate' | translate"
+                  (click)="reactivate.emit(user)"
+                >
+                  <ng-icon name="tablerUserCheck" aria-hidden="true" />
+                </button>
+              }
               <button
                 pButton
                 type="button"
