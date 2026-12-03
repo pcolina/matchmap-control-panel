@@ -16,7 +16,7 @@ const ana: UserRecord = {
   email: 'ana@example.com',
   username: 'ana',
   role: 'USER',
-  status: 'NEW',
+  status: 'ACTIVE',
   createdAt: '2026-11-01T10:00:00Z',
 };
 

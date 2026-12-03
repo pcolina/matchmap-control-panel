@@ -5,7 +5,7 @@ import * as icons from '@ng-icons/tabler-icons';
 import { provideTranslateService, TranslateLoader, TranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueLoader } from '../../../../core/i18n/catalogues';
-import { UserRecord } from '../../users.model';
+import { USER_STATUSES, UserRecord } from '../../users.model';
 import { UsersTable } from './users-table';
 
 const users: UserRecord[] = [
@@ -61,6 +61,13 @@ describe('UsersTable', () => {
     expect(bodyRows()[0].textContent).toContain('ana@example.com');
     expect(bodyRows()[0].textContent).toContain('Active');
     expect(bodyRows()[1].textContent).toContain('Inactive');
+  });
+
+  it('has a label for every status the API returns', () => {
+    const translate = TestBed.inject(TranslateService);
+    for (const status of USER_STATUSES) {
+      expect(translate.instant(`users.status.${status}`)).not.toBe(`users.status.${status}`);
+    }
   });
 
   it('disables deactivation for an inactive user only', () => {
