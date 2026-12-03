@@ -1,0 +1,30 @@
+<h1 class="users-page__title">{{ 'nav.users' | translate }}</h1>
+
+@if (data(); as list) {
+  <app-users-table
+    [users]="list.items"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    [totalItems]="list.totalItems"
+    (pageChange)="onPageChange($event)"
+    (create)="openCreate()"
+    (roleSave)="saveRole($event)"
+    (deactivate)="deactivateTarget.set($event)"
+  />
+}
+
+<app-user-create-dialog
+  [(visible)]="createOpen"
+  [saving]="creating()"
+  [emailTaken]="emailTaken()"
+  (submitted)="create($event)"
+/>
+
+<app-temporary-password-dialog [password]="temporaryPassword()" (closed)="closePassword()" />
+
+<app-user-deactivate-dialog
+  [target]="deactivateTarget()"
+  [deactivating]="deactivating()"
+  (confirmed)="confirmDeactivate()"
+  (cancelled)="deactivateTarget.set(null)"
+/>

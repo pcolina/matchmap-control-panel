@@ -5,6 +5,7 @@ export interface NavItem {
   readonly route: string;
   readonly icon: string;
   readonly allowedProfiles: readonly Profile[];
+  readonly requiredRole?: 'ADMIN';
 }
 
 const ALL_PROFILES: readonly Profile[] = ['superadmin'];
@@ -23,7 +24,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'tablerChartBar',
     allowedProfiles: ALL_PROFILES,
   },
-  { labelKey: 'nav.users', route: 'users', icon: 'tablerUsers', allowedProfiles: ALL_PROFILES },
+  {
+    labelKey: 'nav.users',
+    route: 'users',
+    icon: 'tablerUsers',
+    allowedProfiles: ALL_PROFILES,
+    requiredRole: 'ADMIN',
+  },
   {
     labelKey: 'nav.profiles',
     route: 'profiles',
@@ -50,5 +57,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
   },
 ];
 
-export const visibleItems = (items: readonly NavItem[], profile: Profile): readonly NavItem[] =>
-  items.filter((item) => item.allowedProfiles.includes(profile));
+export const visibleItems = (
+  items: readonly NavItem[],
+  profile: Profile,
+  role: string | null,
+): readonly NavItem[] =>
+  items.filter(
+    (item) =>
+      item.allowedProfiles.includes(profile) &&
+      (item.requiredRole === undefined || item.requiredRole === role),
+  );

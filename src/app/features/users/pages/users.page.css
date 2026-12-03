@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.users-page__title {
+  margin: 0 0 var(--mm-space-3);
+  font-size: var(--mm-type-tagline-size);
+  font-weight: var(--mm-type-body-strong-weight);
+  color: var(--mm-color-text);
+}

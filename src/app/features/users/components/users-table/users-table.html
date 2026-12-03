@@ -1,0 +1,129 @@
+<div class="users-table">
+  <div class="users-table__toolbar">
+    <button
+      pButton
+      type="button"
+      severity="secondary"
+      [text]="true"
+      [rounded]="true"
+      [attr.aria-label]="'users.toolbar.create' | translate"
+      [title]="'users.toolbar.create' | translate"
+      (click)="create.emit()"
+    >
+      <ng-icon name="tablerPlus" aria-hidden="true" />
+    </button>
+  </div>
+
+  <p-table
+    class="users-table__table"
+    [value]="rows()"
+    [lazy]="true"
+    [paginator]="true"
+    [first]="first()"
+    [rows]="pageSize()"
+    [totalRecords]="totalItems()"
+    [rowsPerPageOptions]="pageSizes"
+    [showCurrentPageReport]="true"
+    responsiveLayout="scroll"
+    [tableStyle]="{ 'min-width': '640px' }"
+    (onLazyLoad)="onLazyLoad($event)"
+  >
+    <ng-template #header>
+      <tr>
+        <th>{{ 'users.column.email' | translate }}</th>
+        <th>{{ 'users.column.username' | translate }}</th>
+        <th>{{ 'users.column.role' | translate }}</th>
+        <th>{{ 'users.column.createdAt' | translate }}</th>
+        <th>{{ 'users.column.status' | translate }}</th>
+        <th>{{ 'users.column.actions' | translate }}</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-user>
+      @let editing = isEditing(user);
+      <tr [class.users-table__row--editing]="editing">
+        <td>{{ user.email }}</td>
+        <td>{{ user.username }}</td>
+        <td>
+          @if (editing) {
+            <p-select
+              class="users-table__role-select"
+              size="small"
+              appendTo="body"
+              [options]="roles"
+              [ngModel]="draftRole()"
+              [attr.aria-label]="'users.column.role' | translate"
+              (onChange)="draftRole.set($event.value)"
+            />
+          } @else {
+            {{ user.role }}
+          }
+        </td>
+        <td>{{ createdLabel(user.createdAt) }}</td>
+        <td>{{ 'users.status.' + user.status | translate }}</td>
+        <td>
+          <div class="users-table__actions">
+            @if (editing) {
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [attr.aria-label]="'users.action.save' | translate"
+                [title]="'users.action.save' | translate"
+                (click)="saveRole(user)"
+              >
+                <ng-icon name="tablerCheck" aria-hidden="true" />
+              </button>
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [attr.aria-label]="'users.action.cancel' | translate"
+                [title]="'users.action.cancel' | translate"
+                (click)="cancelEdit()"
+              >
+                <ng-icon name="tablerX" aria-hidden="true" />
+              </button>
+            } @else {
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [attr.aria-label]="'users.action.edit' | translate"
+                [title]="'users.action.edit' | translate"
+                (click)="startEdit(user)"
+              >
+                <ng-icon name="tablerPencil" aria-hidden="true" />
+              </button>
+              <button
+                pButton
+                type="button"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [disabled]="user.status === 'INACTIVE'"
+                [attr.aria-label]="'users.action.deactivate' | translate"
+                [title]="'users.action.deactivate' | translate"
+                (click)="deactivate.emit(user)"
+              >
+                <ng-icon name="tablerTrash" aria-hidden="true" />
+              </button>
+            }
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr>
+        <td class="users-table__empty" colspan="6">{{ 'users.empty' | translate }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
