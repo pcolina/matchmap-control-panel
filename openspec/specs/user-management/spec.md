@@ -18,11 +18,15 @@ The «Usuarios» navigation item SHALL open the users section on its own route. 
 - **THEN** the «Usuarios» item is not shown in the sidebar
 
 ### Requirement: Users table shows the account fields
-The users section SHALL show a table with the columns «Email», «Usuario», «Rol», «Creado» and «Estado», and an actions column. Rows SHALL come from the `users` query, paginated with the `page` and `pageSize` values that the API returns. The «Estado» column SHALL show `NEW` as «Nuevo», `ACTIVE` as «Activo» and `INACTIVE` as «Inactivo». The «Rol» column SHALL show `ADMIN` and `USER` as their contract values.
+The users section SHALL show a table with the columns «Email», «Usuario», «Rol», «Creado» and «Estado», and an actions column. Rows SHALL come from the `users` query, paginated with the `page` and `pageSize` values that the API returns. The «Estado» column SHALL show `ACTIVE` as «Activo» and `INACTIVE` as «Inactivo». The «Rol» column SHALL show `ADMIN` and `USER` as their contract values.
 
 #### Scenario: Status labels
 - **WHEN** the table shows an account with status `INACTIVE`
 - **THEN** its «Estado» cell shows «Inactivo»
+
+#### Scenario: Active status label
+- **WHEN** the table shows an account with status `ACTIVE`
+- **THEN** its «Estado» cell shows «Activo»
 
 #### Scenario: Page of accounts
 - **WHEN** the API returns a page with `totalPages` greater than 1
@@ -43,7 +47,7 @@ The create button of the users section SHALL open a modal dialog with two fields
 - **WHEN** an administrator submits a valid email and a role
 - **THEN** the panel calls `createUser` with that email and role
 - **AND** the panel shows a success notification
-- **AND** the new account appears in the table with status «Nuevo»
+- **AND** the new account appears in the table with status «Activo»
 
 #### Scenario: Invalid email is refused before saving
 - **WHEN** an administrator submits an email that is not in a standard email format
